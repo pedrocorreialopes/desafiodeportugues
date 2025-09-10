@@ -1,0 +1,887 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aventura Português - Jogo Educativo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            margin-bottom: 10px;
+        }
+
+        .header .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .player-stats {
+            background: rgba(255,255,255,0.95);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .stat-card {
+            text-align: center;
+            padding: 15px;
+            border-radius: 15px;
+            color: white;
+            font-weight: bold;
+        }
+
+        .stat-card.level { background: linear-gradient(45deg, #667eea, #764ba2); }
+        .stat-card.points { background: linear-gradient(45deg, #f093fb, #f5576c); }
+        .stat-card.streak { background: linear-gradient(45deg, #4facfe, #00f2fe); }
+        .stat-card.achievements { background: linear-gradient(45deg, #43e97b, #38f9d7); }
+
+        .stat-number {
+            font-size: 2rem;
+            display: block;
+        }
+
+        .game-modes {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .mode-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 3px solid transparent;
+        }
+
+        .mode-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.15);
+        }
+
+        .mode-card.active {
+            border-color: #667eea;
+            transform: translateY(-5px);
+        }
+
+        .mode-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .mode-card h3 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 1.3rem;
+        }
+
+        .mode-card p {
+            color: #666;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .game-area {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            min-height: 400px;
+        }
+
+        .challenge-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .challenge-title {
+            font-size: 1.8rem;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .progress-bar {
+            background: #e0e0e0;
+            border-radius: 10px;
+            height: 8px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+
+        .question-container {
+            margin-bottom: 30px;
+        }
+
+        .question {
+            font-size: 1.3rem;
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+            line-height: 1.5;
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .option {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 15px;
+            padding: 15px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.1rem;
+        }
+
+        .option:hover {
+            background: #e9ecef;
+            transform: translateY(-2px);
+        }
+
+        .option.selected {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .option.correct {
+            background: #28a745;
+            color: white;
+            border-color: #28a745;
+        }
+
+        .option.incorrect {
+            background: #dc3545;
+            color: white;
+            border-color: #dc3545;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-success {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .feedback {
+            text-align: center;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .feedback.correct {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #c3e6cb;
+        }
+
+        .feedback.incorrect {
+            background: #f8d7da;
+            color: #721c24;
+            border: 2px solid #f5c6cb;
+        }
+
+        .achievements {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .achievement {
+            background: white;
+            border-radius: 15px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .achievement.unlocked {
+            background: linear-gradient(45deg, #ffd700, #ffed4e);
+            transform: scale(1.05);
+        }
+
+        .achievement-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .achievement-name {
+            font-size: 0.9rem;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .word-input {
+            width: 100%;
+            max-width: 300px;
+            padding: 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 15px;
+            font-size: 1.2rem;
+            text-align: center;
+            margin: 0 auto 20px;
+            display: block;
+        }
+
+        .word-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .text-passage {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            line-height: 1.6;
+            font-size: 1.1rem;
+        }
+
+        .celebration {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .celebration-content {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            max-width: 400px;
+            animation: celebrationPop 0.5s ease;
+        }
+
+        @keyframes celebrationPop {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .celebration-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 { font-size: 2rem; }
+            .game-modes { grid-template-columns: 1fr; }
+            .options { grid-template-columns: 1fr; }
+            .controls { flex-direction: column; align-items: center; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌟 Aventura Português 🌟</h1>
+            <p class="subtitle">Aprenda brincando com desafios divertidos!</p>
+        </div>
+
+        <div class="player-stats">
+            <div class="stat-card level">
+                <span class="stat-number" id="playerLevel">1</span>
+                <span>Nível</span>
+            </div>
+            <div class="stat-card points">
+                <span class="stat-number" id="playerPoints">0</span>
+                <span>Pontos</span>
+            </div>
+            <div class="stat-card streak">
+                <span class="stat-number" id="playerStreak">0</span>
+                <span>Sequência</span>
+            </div>
+            <div class="stat-card achievements">
+                <span class="stat-number" id="playerAchievements">0</span>
+                <span>Conquistas</span>
+            </div>
+        </div>
+
+        <div class="game-modes">
+            <div class="mode-card active" data-mode="vocabulary">
+                <span class="mode-icon">📚</span>
+                <h3>Vocabulário</h3>
+                <p>Aprenda novas palavras e seus significados através de desafios divertidos</p>
+            </div>
+            <div class="mode-card" data-mode="grammar">
+                <span class="mode-icon">✏️</span>
+                <h3>Gramática</h3>
+                <p>Domine as regras da língua portuguesa de forma interativa</p>
+            </div>
+            <div class="mode-card" data-mode="spelling">
+                <span class="mode-icon">🔤</span>
+                <h3>Ortografia</h3>
+                <p>Pratique a escrita correta das palavras</p>
+            </div>
+            <div class="mode-card" data-mode="reading">
+                <span class="mode-icon">📖</span>
+                <h3>Interpretação</h3>
+                <p>Desenvolva sua compreensão de textos</p>
+            </div>
+        </div>
+
+        <div class="game-area">
+            <div class="challenge-header">
+                <h2 class="challenge-title" id="challengeTitle">Escolha um modo de jogo para começar!</h2>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div id="gameContent">
+                <div style="text-align: center; padding: 50px; color: #666;">
+                    <span style="font-size: 4rem;">🎮</span>
+                    <p style="font-size: 1.2rem; margin-top: 20px;">Selecione um modo de jogo acima para começar sua aventura!</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="achievements">
+            <div class="achievement" id="achievement1">
+                <span class="achievement-icon">🏆</span>
+                <span class="achievement-name">Primeiro Acerto</span>
+            </div>
+            <div class="achievement" id="achievement2">
+                <span class="achievement-icon">🔥</span>
+                <span class="achievement-name">Sequência de 5</span>
+            </div>
+            <div class="achievement" id="achievement3">
+                <span class="achievement-icon">⭐</span>
+                <span class="achievement-name">100 Pontos</span>
+            </div>
+            <div class="achievement" id="achievement4">
+                <span class="achievement-icon">🎯</span>
+                <span class="achievement-name">Mestre das Palavras</span>
+            </div>
+            <div class="achievement" id="achievement5">
+                <span class="achievement-icon">👑</span>
+                <span class="achievement-name">Nível 5</span>
+            </div>
+            <div class="achievement" id="achievement6">
+                <span class="achievement-icon">💎</span>
+                <span class="achievement-name">Perfeição</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="celebration" id="celebration">
+        <div class="celebration-content">
+            <span class="celebration-icon">🎉</span>
+            <h2 id="celebrationTitle">Parabéns!</h2>
+            <p id="celebrationMessage">Você desbloqueou uma nova conquista!</p>
+            <button class="btn btn-primary" onclick="closeCelebration()">Continuar</button>
+        </div>
+    </div>
+
+    <script>
+        // Game state
+        let gameState = {
+            level: 1,
+            points: 0,
+            streak: 0,
+            achievements: 0,
+            currentMode: 'vocabulary',
+            currentQuestion: 0,
+            totalQuestions: 5,
+            correctAnswers: 0,
+            questions: []
+        };
+
+        // Game data
+        const gameData = {
+            vocabulary: [
+                {
+                    question: "Qual é o significado da palavra 'BENEVOLENTE'?",
+                    options: ["Que tem boa vontade", "Que é muito forte", "Que gosta de ler", "Que fala muito"],
+                    correct: 0
+                },
+                {
+                    question: "O que significa 'PERSPICAZ'?",
+                    options: ["Muito alto", "Que vê longe", "Inteligente e observador", "Muito rápido"],
+                    correct: 2
+                },
+                {
+                    question: "Qual o sinônimo de 'EFÊMERO'?",
+                    options: ["Eterno", "Passageiro", "Grande", "Pequeno"],
+                    correct: 1
+                },
+                {
+                    question: "O que significa 'ALTRUÍSTA'?",
+                    options: ["Egoísta", "Que pensa nos outros", "Muito alto", "Que gosta de arte"],
+                    correct: 1
+                },
+                {
+                    question: "Qual é o significado de 'ELOQUENTE'?",
+                    options: ["Silencioso", "Que fala bem", "Muito estudioso", "Que escreve muito"],
+                    correct: 1
+                }
+            ],
+            grammar: [
+                {
+                    question: "Qual é o plural correto de 'CIDADÃO'?",
+                    options: ["Cidadãos", "Cidadões", "Cidadães", "Cidadans"],
+                    correct: 0
+                },
+                {
+                    question: "Complete: 'Eu _____ ao cinema ontem.'",
+                    options: ["foi", "fui", "fomos", "foram"],
+                    correct: 1
+                },
+                {
+                    question: "Qual é o feminino de 'ATOR'?",
+                    options: ["Atora", "Atriz", "Atora", "Atoresa"],
+                    correct: 1
+                },
+                {
+                    question: "Qual frase está correta?",
+                    options: ["Havia muitas pessoas", "Haviam muitas pessoas", "Havia muita pessoas", "Haviam muita pessoas"],
+                    correct: 0
+                },
+                {
+                    question: "Complete: 'Se eu _____ rico, viajaria muito.'",
+                    options: ["fosse", "for", "seria", "sou"],
+                    correct: 0
+                }
+            ],
+            spelling: [
+                {
+                    question: "Como se escreve corretamente?",
+                    word: "EXCEÇÃO",
+                    hint: "Palavra que indica algo fora da regra"
+                },
+                {
+                    question: "Complete a palavra: PRIV___ÉGIO",
+                    word: "PRIVILÉGIO",
+                    hint: "Vantagem especial"
+                },
+                {
+                    question: "Como se escreve?",
+                    word: "CONSCIÊNCIA",
+                    hint: "Conhecimento de si mesmo"
+                },
+                {
+                    question: "Complete: DESEN___OLVIMENTO",
+                    word: "DESENVOLVIMENTO",
+                    hint: "Processo de crescimento"
+                },
+                {
+                    question: "Como se escreve corretamente?",
+                    word: "ADOLESCENTE",
+                    hint: "Jovem entre a infância e a idade adulta"
+                }
+            ],
+            reading: [
+                {
+                    passage: "O pequeno João adorava ler livros de aventura. Todos os dias, após a escola, ele corria para a biblioteca da cidade. Lá, escolhia um livro diferente e se perdia nas histórias de piratas, exploradores e heróis corajosos.",
+                    question: "O que João fazia após a escola?",
+                    options: ["Brincava no parque", "Ia para a biblioteca", "Assistia televisão", "Fazia lição de casa"],
+                    correct: 1
+                },
+                {
+                    passage: "As abelhas são insetos muito importantes para o meio ambiente. Elas polinizam as flores, ajudando as plantas a se reproduzirem. Sem as abelhas, muitas frutas e vegetais não existiriam.",
+                    question: "Por que as abelhas são importantes?",
+                    options: ["Fazem mel", "Polinizam flores", "São bonitas", "Voam rápido"],
+                    correct: 1
+                },
+                {
+                    passage: "Maria decidiu plantar uma horta em seu quintal. Ela plantou tomates, alface e cenouras. Todos os dias regava as plantas e cuidava delas com carinho. Após alguns meses, colheu vegetais frescos e saborosos.",
+                    question: "O que Maria fazia todos os dias?",
+                    options: ["Colhia vegetais", "Regava as plantas", "Comprava sementes", "Comia salada"],
+                    correct: 1
+                },
+                {
+                    passage: "O Sol é a estrela mais próxima da Terra. Ele fornece luz e calor, essenciais para a vida no nosso planeta. Sem o Sol, não haveria plantas, animais ou seres humanos.",
+                    question: "O que o Sol fornece para a Terra?",
+                    options: ["Água e ar", "Luz e calor", "Comida e abrigo", "Plantas e animais"],
+                    correct: 1
+                },
+                {
+                    passage: "Pedro gostava muito de desenhar. Ele sempre carregava um caderno e lápis na mochila. Durante o recreio, sentava-se debaixo de uma árvore e desenhava tudo que via: pássaros, flores, nuvens e seus colegas brincando.",
+                    question: "Onde Pedro desenhava durante o recreio?",
+                    options: ["Na sala de aula", "Debaixo de uma árvore", "No pátio da escola", "Na biblioteca"],
+                    correct: 1
+                }
+            ]
+        };
+
+        // Initialize game
+        function initGame() {
+            updateStats();
+            loadGameMode('vocabulary');
+        }
+
+        // Update player statistics
+        function updateStats() {
+            document.getElementById('playerLevel').textContent = gameState.level;
+            document.getElementById('playerPoints').textContent = gameState.points;
+            document.getElementById('playerStreak').textContent = gameState.streak;
+            document.getElementById('playerAchievements').textContent = gameState.achievements;
+            
+            // Update progress bar
+            const progress = (gameState.currentQuestion / gameState.totalQuestions) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        // Load game mode
+        function loadGameMode(mode) {
+            gameState.currentMode = mode;
+            gameState.currentQuestion = 0;
+            gameState.correctAnswers = 0;
+            
+            // Update active mode card
+            document.querySelectorAll('.mode-card').forEach(card => {
+                card.classList.remove('active');
+                if (card.dataset.mode === mode) {
+                    card.classList.add('active');
+                }
+            });
+            
+            // Shuffle questions
+            gameState.questions = [...gameData[mode]].sort(() => Math.random() - 0.5);
+            
+            loadQuestion();
+        }
+
+        // Load current question
+        function loadQuestion() {
+            const question = gameState.questions[gameState.currentQuestion];
+            const gameContent = document.getElementById('gameContent');
+            
+            let modeTitle = {
+                'vocabulary': '📚 Desafio de Vocabulário',
+                'grammar': '✏️ Desafio de Gramática', 
+                'spelling': '🔤 Desafio de Ortografia',
+                'reading': '📖 Desafio de Interpretação'
+            };
+            
+            document.getElementById('challengeTitle').textContent = modeTitle[gameState.currentMode];
+            
+            if (gameState.currentMode === 'spelling') {
+                gameContent.innerHTML = `
+                    <div class="question-container">
+                        <div class="question">${question.question}</div>
+                        <p style="text-align: center; color: #666; margin-bottom: 20px;">💡 Dica: ${question.hint}</p>
+                        <input type="text" class="word-input" id="spellingInput" placeholder="Digite sua resposta...">
+                        <div class="controls">
+                            <button class="btn btn-primary" onclick="checkSpelling()">Verificar Resposta</button>
+                        </div>
+                    </div>
+                `;
+                
+                document.getElementById('spellingInput').addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        checkSpelling();
+                    }
+                });
+            } else if (gameState.currentMode === 'reading') {
+                gameContent.innerHTML = `
+                    <div class="question-container">
+                        <div class="text-passage">${question.passage}</div>
+                        <div class="question">${question.question}</div>
+                        <div class="options" id="options">
+                            ${question.options.map((option, index) => 
+                                `<div class="option" onclick="selectOption(${index})" data-index="${index}">${option}</div>`
+                            ).join('')}
+                        </div>
+                        <div class="controls">
+                            <button class="btn btn-primary" id="submitBtn" onclick="checkAnswer()" disabled>Responder</button>
+                        </div>
+                    </div>
+                `;
+            } else {
+                gameContent.innerHTML = `
+                    <div class="question-container">
+                        <div class="question">${question.question}</div>
+                        <div class="options" id="options">
+                            ${question.options.map((option, index) => 
+                                `<div class="option" onclick="selectOption(${index})" data-index="${index}">${option}</div>`
+                            ).join('')}
+                        </div>
+                        <div class="controls">
+                            <button class="btn btn-primary" id="submitBtn" onclick="checkAnswer()" disabled>Responder</button>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            updateStats();
+        }
+
+        // Select option
+        function selectOption(index) {
+            document.querySelectorAll('.option').forEach(opt => opt.classList.remove('selected'));
+            document.querySelector(`[data-index="${index}"]`).classList.add('selected');
+            document.getElementById('submitBtn').disabled = false;
+            gameState.selectedAnswer = index;
+        }
+
+        // Check spelling answer
+        function checkSpelling() {
+            const input = document.getElementById('spellingInput');
+            const userAnswer = input.value.toUpperCase().trim();
+            const correctAnswer = gameState.questions[gameState.currentQuestion].word.toUpperCase();
+            
+            const isCorrect = userAnswer === correctAnswer;
+            
+            showFeedback(isCorrect, correctAnswer);
+            
+            if (isCorrect) {
+                gameState.correctAnswers++;
+                gameState.points += 20;
+                gameState.streak++;
+            } else {
+                gameState.streak = 0;
+            }
+            
+            setTimeout(() => {
+                nextQuestion();
+            }, 2000);
+        }
+
+        // Check answer
+        function checkAnswer() {
+            const question = gameState.questions[gameState.currentQuestion];
+            const isCorrect = gameState.selectedAnswer === question.correct;
+            
+            // Show correct/incorrect styling
+            document.querySelectorAll('.option').forEach((opt, index) => {
+                if (index === question.correct) {
+                    opt.classList.add('correct');
+                } else if (index === gameState.selectedAnswer && !isCorrect) {
+                    opt.classList.add('incorrect');
+                }
+            });
+            
+            showFeedback(isCorrect, question.options[question.correct]);
+            
+            if (isCorrect) {
+                gameState.correctAnswers++;
+                gameState.points += 20;
+                gameState.streak++;
+            } else {
+                gameState.streak = 0;
+            }
+            
+            document.getElementById('submitBtn').disabled = true;
+            
+            setTimeout(() => {
+                nextQuestion();
+            }, 2000);
+        }
+
+        // Show feedback
+        function showFeedback(isCorrect, correctAnswer) {
+            const gameContent = document.getElementById('gameContent');
+            const feedbackDiv = document.createElement('div');
+            feedbackDiv.className = `feedback ${isCorrect ? 'correct' : 'incorrect'}`;
+            
+            if (isCorrect) {
+                feedbackDiv.innerHTML = `🎉 Parabéns! Resposta correta! +20 pontos`;
+            } else {
+                feedbackDiv.innerHTML = `❌ Ops! A resposta correta é: ${correctAnswer}`;
+            }
+            
+            gameContent.appendChild(feedbackDiv);
+            checkAchievements();
+        }
+
+        // Next question
+        function nextQuestion() {
+            gameState.currentQuestion++;
+            
+            if (gameState.currentQuestion >= gameState.totalQuestions) {
+                showResults();
+            } else {
+                loadQuestion();
+            }
+        }
+
+        // Show results
+        function showResults() {
+            const gameContent = document.getElementById('gameContent');
+            const percentage = Math.round((gameState.correctAnswers / gameState.totalQuestions) * 100);
+            
+            // Level up logic
+            if (gameState.points >= gameState.level * 100) {
+                gameState.level++;
+                showCelebration('🎊 Parabéns!', `Você subiu para o nível ${gameState.level}!`);
+            }
+            
+            gameContent.innerHTML = `
+                <div style="text-align: center;">
+                    <h2 style="color: #333; margin-bottom: 20px;">🏆 Resultados do Desafio</h2>
+                    <div style="font-size: 1.2rem; margin-bottom: 30px;">
+                        <p>Acertos: ${gameState.correctAnswers}/${gameState.totalQuestions}</p>
+                        <p>Aproveitamento: ${percentage}%</p>
+                        <p>Pontos ganhos: ${gameState.correctAnswers * 20}</p>
+                    </div>
+                    <div class="controls">
+                        <button class="btn btn-success" onclick="loadGameMode('${gameState.currentMode}')">Jogar Novamente</button>
+                        <button class="btn btn-primary" onclick="showModeSelection()">Escolher Outro Modo</button>
+                    </div>
+                </div>
+            `;
+            
+            updateStats();
+        }
+
+        // Show mode selection
+        function showModeSelection() {
+            const gameContent = document.getElementById('gameContent');
+            document.getElementById('challengeTitle').textContent = 'Escolha um modo de jogo para começar!';
+            
+            gameContent.innerHTML = `
+                <div style="text-align: center; padding: 50px; color: #666;">
+                    <span style="font-size: 4rem;">🎮</span>
+                    <p style="font-size: 1.2rem; margin-top: 20px;">Selecione um modo de jogo acima para começar sua aventura!</p>
+                </div>
+            `;
+            
+            document.querySelectorAll('.mode-card').forEach(card => {
+                card.classList.remove('active');
+            });
+            
+            document.getElementById('progressFill').style.width = '0%';
+        }
+
+        // Check achievements
+        function checkAchievements() {
+            const achievements = [
+                { id: 'achievement1', condition: gameState.correctAnswers >= 1, message: 'Primeiro acerto!' },
+                { id: 'achievement2', condition: gameState.streak >= 5, message: 'Sequência de 5 acertos!' },
+                { id: 'achievement3', condition: gameState.points >= 100, message: '100 pontos alcançados!' },
+                { id: 'achievement4', condition: gameState.points >= 500, message: 'Mestre das palavras!' },
+                { id: 'achievement5', condition: gameState.level >= 5, message: 'Nível 5 alcançado!' },
+                { id: 'achievement6', condition: gameState.correctAnswers === gameState.totalQuestions && gameState.currentQuestion === gameState.totalQuestions, message: 'Desafio perfeito!' }
+            ];
+            
+            achievements.forEach(achievement => {
+                const element = document.getElementById(achievement.id);
+                if (achievement.condition && !element.classList.contains('unlocked')) {
+                    element.classList.add('unlocked');
+                    gameState.achievements++;
+                    showCelebration('🏆 Nova Conquista!', achievement.message);
+                }
+            });
+        }
+
+        // Show celebration
+        function showCelebration(title, message) {
+            document.getElementById('celebrationTitle').textContent = title;
+            document.getElementById('celebrationMessage').textContent = message;
+            document.getElementById('celebration').style.display = 'flex';
+        }
+
+        // Close celebration
+        function closeCelebration() {
+            document.getElementById('celebration').style.display = 'none';
+        }
+
+        // Event listeners
+        document.querySelectorAll('.mode-card').forEach(card => {
+            card.addEventListener('click', () => {
+                loadGameMode(card.dataset.mode);
+            });
+        });
+
+        // Initialize game on load
+        initGame();
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97d07df1e23b64c3',t:'MTc1NzUyMzczNS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
